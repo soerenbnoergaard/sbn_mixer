@@ -28,7 +28,7 @@ class DigifaceMixer:
             self._reset_matrix()
             for output in range(self._OUTPUTS):
                 self._set_output_unity(output)
-                self.set(self._INPUTS + output, output, 0)
+                self.set(self._INPUTS + output + 1, output + 1, 0)
         except Exception:
             self.close()
             raise
@@ -76,6 +76,10 @@ class DigifaceMixer:
                 raise IOError("short write to Digiface mixer")
 
     def set(self, input_channel, output_channel, volume_dbfs):
+        # Channel arguments are 1-indexed, like most DAWs, to reduce confusion.
+        # Internally, they are 0-indexed.
+        input_channel -= 1
+        output_channel -= 1
         if (not isinstance(input_channel, int) or isinstance(input_channel, bool)
                 or not 0 <= input_channel < self._INPUTS + self._OUTPUTS):
             raise ValueError("input_channel must be 0..31 (inputs) or 32..65 (playback)")
@@ -112,7 +116,8 @@ class DigifaceMixer:
 
 if __name__ == "__main__":
     with DigifaceMixer() as mixer:
-        # Example: Route input 0 to the headphone outputs
-        mixer.set(0, 32, -20)
-        mixer.set(0, 33, -20)
+        # Example: Route input 1 to the headphone outputs
+        mixer.set(1, 33, -20)
+        mixer.set(1, 34, -20)
+        pass
 
